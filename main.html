@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: #f6f8fa; color: #1f2328; }
+    .container { max-width: 1240px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 4px; font-size: 21px; }
+    .subtitle { margin: 0 0 12px; color: #57606a; font-size: 13.5px; }
+
+    .dropzone {
+      border: 2px dashed #0969da; border-radius: 10px; padding: 12px 16px;
+      text-align: center; background: #f0f6ff; margin-bottom: 12px; transition: 0.2s;
+    }
+    .dropzone.dragover { background: #dbeafe; border-color: #0550ae; }
+    .dropzone p { margin: 0 0 2px; font-size: 13.5px; font-weight: 600; color: #0969da; }
+    .dropzone small { display: block; color: #57606a; font-size: 11.5px; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 12px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; margin-bottom: 14px;
+    }
+    .toolbar label { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .toolbar input[type="number"] { width: 62px; padding: 5px 6px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 12.5px; }
+    input[type="file"] { display: none; }
+
+    .btn {
+      padding: 7px 12px; background: #0969da; color: #fff; border: none; border-radius: 6px;
+      font-weight: 600; font-size: 12.5px; cursor: pointer;
+    }
+    .btn:hover { background: #0550ae; }
+    .btn-secondary { background: #ffffff; color: #1f2328; border: 1px solid #d0d7de; }
+    .btn-secondary:hover { background: #f3f4f6; }
+    .btn-success { background: #1a7f37; }
+    .btn-success:hover { background: #15692e; }
+
+    .workspace { display: grid; grid-template-columns: 1fr 235px; gap: 14px; align-items: start; }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+
+    .schema-box {
+      border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 12px;
+      background: #fff; overflow: auto; max-height: 760px;
+    }
+    .canvas-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px; font-size: 12px; color: #57606a;
+    }
+    .zoom-controls { display: flex; align-items: center; gap: 5px; }
+    .zoom-label { min-width: 44px; text-align: center; font-weight: 600; color: #1f2328; }
+    .canvas-scroll { text-align: center; overflow: auto; }
+    canvas { height: auto; cursor: pointer; display: inline-block; }
+
+    .legend-rules {
+      margin-top: 14px; padding: 12px 16px; background: #fafbfc; border: 1px solid #d0d7de;
+      border-radius: 8px; font-size: 12.5px; line-height: 1.55;
+    }
+    .legend-rules h4 { margin: 0 0 6px; font-size: 13px; color: #1f2328; }
+    .legend-rules ul { margin: 0; padding-left: 18px; }
+    .legend-rules li { margin-bottom: 4px; }
+
+    .panel {
+      border: 1px solid #d0d7de; border-radius: 8px; padding: 11px 12px; background: #fafbfc;
+    }
+    .panel h3 { margin: 0 0 8px; font-size: 13.5px; }
+    .field { margin-bottom: 8px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; color: #57606a; }
+    .field select, .field input[type="text"], .field input[type="number"] {
+      width: 100%; padding: 5px 7px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 12px; background: #fff;
+    }
+
+    .access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px; }
+    .access-item {
+      display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+      background: #fff; border: 1px solid #d0d7de; border-radius: 5px; font-size: 11.5px;
+    }
+    .access-item input { accent-color: #e74c3c; margin: 0; }
+
+    .paint-mode {
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #57606a; line-height: 1.35;
+    }
+    .paint-mode label { display: flex; align-items: flex-start; gap: 5px; font-weight: 600; color: #1f2328; cursor: pointer; }
+    .paint-mode input { margin-top: 2px; flex-shrink: 0; }
+
+    #error { margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: #ffebe9; color: #cf222e; display: none; font-size: 13px; }
+    .report {
+      margin-top: 14px; padding: 14px 18px; background: #f6f8fa; border: 1px solid #d0d7de;
+      border-radius: 8px; white-space: pre-wrap; line-height: 1.6; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>EasyPicking Layout Visualizer &amp; Editor</h1>
+    <p class="subtitle">Hello, welcome to the EasyPicking Layout Visualizer: please put your layout.csv file or click any cell to edit</p>
+
+    <div class="dropzone" id="dropzone">
+      <p>Drag &amp; drop your <strong>layout.csv</strong> file here</p>
+      <small>Or use "Load layout.csv" below — click any cell to edit TYPE, CAPTION, PRIORITY, ENTRANCE/EXIT, access sides, and ROW/COLUMN LENGTH</small>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" class="btn" id="loadCsvBtn">Load layout.csv</button>
+      <input type="file" id="fileInput" accept=".csv,text/csv" />
+
+      <label>Rows: <input type="number" id="rowsInput" min="1" max="50" value="4" /></label>
+      <label>Cols: <input type="number" id="colsInput" min="1" max="50" value="5" /></label>
+      <button type="button" class="btn btn-secondary" id="applySizeBtn">New / Resize Grid</button>
+
+      <button type="button" class="btn btn-success" id="downloadCsvBtn">Download CSV</button>
+      <button type="button" class="btn btn-secondary" id="downloadPngBtn">Download PNG</button>
+    </div>
+
+    <div id="error"></div>
+
+    <div class="workspace">
+      <div>
+        <div class="schema-box" id="schemaBox">
+          <div class="canvas-bar">
+            <span id="gridSummary">4 rows × 5 cols</span>
+            <div class="zoom-controls">
+              <button type="button" class="btn btn-secondary" id="zoomOutBtn">−</button>
+              <span class="zoom-label" id="zoomLabel">100%</span>
+              <button type="button" class="btn btn-secondary" id="zoomInBtn">+</button>
+              <button type="button" class="btn btn-secondary" id="fitWidthBtn">Fit Width</button>
+            </div>
+          </div>
+          <div class="canvas-scroll">
+            <canvas id="gridCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="legend-rules" id="legendRules">
+          <h4>Legend &amp; Validation Rules</h4>
+          <ul>
+            <li><strong>Connectivity:</strong> Verify that all Passable and Ramp cells form a single connected network (no isolated paths).</li>
+            <li><strong>Target Accessibility:</strong> Verify that every Basket and Inventory cell has at least one TRUE access side directly facing a reachable Passable or Ramp cell.</li>
+            <li><strong>Stray Access Flags:</strong> Flag any non-target cells (Passable, Wall, Ramp) that have LEFT, RIGHT, TOP, or BOTTOM set to TRUE.</li>
+            <li><strong>Formatting:</strong> Check for any leading or trailing spaces in column names, TYPE, or CAPTION.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel" id="inspector">
+        <h3 id="cellTitle">Selected Cell: R1, C1</h3>
+
+        <div class="field">
+          <label for="typeSelect">TYPE</label>
+          <select id="typeSelect">
+            <option value="Passable">Passable</option>
+            <option value="Basket">Basket</option>
+            <option value="Inventory">Inventory</option>
+            <option value="Wall">Wall</option>
+            <option value="Ramp">Ramp</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="captionInput">CAPTION</label>
+          <input type="text" id="captionInput" placeholder="Optional cell caption" />
+        </div>
+
+        <div class="field">
+          <label for="priorityInput">PRIORITY (empty or 1, 2, 3...)</label>
+          <input type="text" id="priorityInput" inputmode="numeric" placeholder="e.g. 1, 2, 3 or blank" />
+        </div>
+
+        <div class="field">
+          <label for="rowLenInput" id="rowLenLabel">ROW LENGTH (Row 1)</label>
+          <input type="number" id="rowLenInput" min="0.01" step="0.1" value="1" />
+        </div>
+
+        <div class="field">
+          <label for="colLenInput" id="colLenLabel">COLUMN LENGTH (Col 1)</label>
+          <input type="number" id="colLenInput" min="0.01" step="0.1" value="1" />
+        </div>
+
+        <div class="field">
+          <label>ENTRANCE &amp; EXIT</label>
+          <div class="access-grid">
+            <label class="access-item"><input type="checkbox" id="entranceChk" /> ENTRANCE</label>
+            <label class="access-item"><input type="checkbox" id="exitChk" /> EXIT</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>ACCESS POINTS (Red lines)</label>
+          <div class="access-grid">
+            <label class="access-item"><input type="checkbox" id="accTop" /> TOP</label>
+            <label class="access-item"><input type="checkbox" id="accBottom" /> BOTTOM</label>
+            <label class="access-item"><input type="checkbox" id="accLeft" /> LEFT</label>
+            <label class="access-item"><input type="checkbox" id="accRight" /> RIGHT</label>
+          </div>
+        </div>
+
+        <div class="paint-mode">
+          <label><input type="checkbox" id="quickPaintChk" /> Quick-paint mode (apply current TYPE to clicked cells)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="report" id="reportBox"></div>
+  </div>
+
+  <script>
+    const TYPE_COLORS = {
+      Passable: "#f0f0f0",
+      Basket: "#ffe5b4",
+      Inventory: "#d4edda",
+      Wall: "#bdc3c7",
+      Ramp: "#aed6f1"
+    };
+
+    const dropzone = document.getElementById("dropzone");
+    const schemaBox = document.getElementById("schemaBox");
+    const canvas = document.getElementById("gridCanvas");
+    const fileInput = document.getElementById("fileInput");
+    const loadCsvBtn = document.getElementById("loadCsvBtn");
+    const rowsInput = document.getElementById("rowsInput");
+    const colsInput = document.getElementById("colsInput");
+    const rowLenInput = document.getElementById("rowLenInput");
+    const colLenInput = document.getElementById("colLenInput");
+    const rowLenLabel = document.getElementById("rowLenLabel");
+    const colLenLabel = document.getElementById("colLenLabel");
+    const applySizeBtn = document.getElementById("applySizeBtn");
+    const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+    const downloadPngBtn = document.getElementById("downloadPngBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const fitWidthBtn = document.getElementById("fitWidthBtn");
+    const zoomLabel = document.getElementById("zoomLabel");
+    const gridSummary = document.getElementById("gridSummary");
+    const errorEl = document.getElementById("error");
+    const reportBox = document.getElementById("reportBox");
+
+    const cellTitle = document.getElementById("cellTitle");
+    const typeSelect = document.getElementById("typeSelect");
+    const captionInput = document.getElementById("captionInput");
+    const priorityInput = document.getElementById("priorityInput");
+    const entranceChk = document.getElementById("entranceChk");
+    const exitChk = document.getElementById("exitChk");
+    const accTop = document.getElementById("accTop");
+    const accBottom = document.getElementById("accBottom");
+    const accLeft = document.getElementById("accLeft");
+    const accRight = document.getElementById("accRight");
+    const quickPaintChk = document.getElementById("quickPaintChk");
+
+    let cells = new Map();
+    let maxR = 4, maxC = 5;
+    let rowLengths = new Map();
+    let colLengths = new Map();
+    let selectedKey = "1,1";
+    let currentBaseName = "layout";
+    let formattingIssues = [];
+    let zoomScale = 1;
+    let layoutMetrics = { cellSize: 74, padLeft: 56, padTop: 70, logicalWidth: 450, logicalHeight: 420 };
+
+    function sanitizePriority(raw) {
+      const digitsOnly = String(raw ?? "").replace(/\D+/g, "");
+      if (!digitsOnly) return "";
+      const parsed = parseInt(digitsOnly, 10);
+      return Number.isFinite(parsed) && parsed >= 1 ? String(parsed) : "";
+    }
+
+    function sanitizeLength(raw, fallback = 1) {
+      const val = parseFloat(String(raw ?? "").trim());
+      return Number.isFinite(val) && val > 0 ? val : fallback;
+    }
+
+    function makeDefaultCell(r, c) {
+      return {
+        r, c,
+        type: "Passable",
+        caption: "",
+        priority: "",
+        entrance: false,
+        exit: false,
+        left: false,
+        right: false,
+        top: false,
+        bottom: false
+      };
+    }
+
+    function setZoom(nextScale) {
+      zoomScale = Math.max(0.45, Math.min(2.0, Math.round(nextScale * 20) / 20));
+      zoomLabel.textContent = `${Math.round(zoomScale * 100)}%`;
+      applyCanvasDisplayScale();
+    }
+
+    function applyCanvasDisplayScale() {
+      canvas.style.width = `${Math.round(layoutMetrics.logicalWidth * zoomScale)}px`;
+      canvas.style.height = `${Math.round(layoutMetrics.logicalHeight * zoomScale)}px`;
+    }
+
+    function fitToBoxWidth() {
+      const available = schemaBox.clientWidth - 28;
+      if (available > 120 && layoutMetrics.logicalWidth > 0) {
+        setZoom(Math.min(1.25, available / layoutMetrics.logicalWidth));
+      }
+    }
+
+    zoomOutBtn.addEventListener("click", () => setZoom(zoomScale - 0.1));
+    zoomInBtn.addEventListener("click", () => setZoom(zoomScale + 0.1));
+    fitWidthBtn.addEventListener("click", fitToBoxWidth);
+
+    function initGrid(rows, cols, preserveExisting = false, autoFitWide = false) {
+      maxR = Math.max(1, Math.min(50, rows));
+      maxC = Math.max(1, Math.min(50, cols));
+      rowsInput.value = maxR;
+      colsInput.value = maxC;
+
+      const nextRowLengths = new Map();
+      for (let r = 1; r <= maxR; r++) {
+        nextRowLengths.set(r, preserveExisting && rowLengths.has(r) ? rowLengths.get(r) : 1);
+      }
+      const nextColLengths = new Map();
+      for (let c = 1; c <= maxC; c++) {
+        nextColLengths.set(c, preserveExisting && colLengths.has(c) ? colLengths.get(c) : 1);
+      }
+      rowLengths = nextRowLengths;
+      colLengths = nextColLengths;
+
+      const nextCells = new Map();
+      for (let r = 1; r <= maxR; r++) {
+        for (let c = 1; c <= maxC; c++) {
+          const key = `${r},${c}`;
+          if (preserveExisting && cells.has(key)) {
+            const existing = cells.get(key);
+            nextCells.set(key, { ...existing, r, c });
+          } else {
+            nextCells.set(key, makeDefaultCell(r, c));
+          }
+        }
+      }
+      cells = nextCells;
+      if (!cells.has(selectedKey)) selectedKey = "1,1";
+      syncInspector();
+      renderAll(autoFitWide);
+    }
+
+    function syncInspector() {
+      const d = cells.get(selectedKey);
+      if (!d) return;
+      cellTitle.textContent = `Selected Cell: R${d.r}, C${d.c}`;
+      rowLenLabel.textContent = `ROW LENGTH (Row ${d.r})`;
+      colLenLabel.textContent = `COLUMN LENGTH (Col ${d.c})`;
+      typeSelect.value = TYPE_COLORS[d.type] ? d.type : "Passable";
+      captionInput.value = d.caption;
+      priorityInput.value = d.priority;
+      rowLenInput.value = rowLengths.get(d.r) ?? 1;
+      colLenInput.value = colLengths.get(d.c) ?? 1;
+      entranceChk.checked = Boolean(d.entrance);
+      exitChk.checked = Boolean(d.exit);
+      accTop.checked = d.top;
+      accBottom.checked = d.bottom;
+      accLeft.checked = d.left;
+      accRight.checked = d.right;
+    }
+
+    function updateSelectedFromInspector() {
+      const d = cells.get(selectedKey);
+      if (!d) return;
+      const cleanPriority = sanitizePriority(priorityInput.value);
+      if (priorityInput.value !== cleanPriority) {
+        priorityInput.value = cleanPriority;
+      }
+      d.type = typeSelect.value;
+      d.caption = captionInput.value;
+      d.priority = cleanPriority;
+      d.entrance = entranceChk.checked;
+      d.exit = exitChk.checked;
+      d.top = accTop.checked;
+      d.bottom = accBottom.checked;
+      d.left = accLeft.checked;
+      d.right = accRight.checked;
+      renderAll(false);
+    }
+
+    function updateRowOrColLength() {
+      const d = cells.get(selectedKey);
+      if (!d) return;
+      rowLengths.set(d.r, sanitizeLength(rowLenInput.value, rowLengths.get(d.r) ?? 1));
+      colLengths.set(d.c, sanitizeLength(colLenInput.value, colLengths.get(d.c) ?? 1));
+      renderAll(false);
+    }
+
+    typeSelect.addEventListener("change", updateSelectedFromInspector);
+    captionInput.addEventListener("input", updateSelectedFromInspector);
+    priorityInput.addEventListener("input", updateSelectedFromInspector);
+    entranceChk.addEventListener("change", updateSelectedFromInspector);
+    exitChk.addEventListener("change", updateSelectedFromInspector);
+    accTop.addEventListener("change", updateSelectedFromInspector);
+    accBottom.addEventListener("change", updateSelectedFromInspector);
+    accLeft.addEventListener("change", updateSelectedFromInspector);
+    accRight.addEventListener("change", updateSelectedFromInspector);
+
+    rowLenInput.addEventListener("input", updateRowOrColLength);
+    colLenInput.addEventListener("input", updateRowOrColLength);
+
+    applySizeBtn.addEventListener("click", () => {
+      formattingIssues = [];
+      initGrid(parseInt(rowsInput.value, 10) || 4, parseInt(colsInput.value, 10) || 5, true, true);
+    });
+
+    function enableDragDrop(target) {
+      target.addEventListener("dragover", e => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+        target.classList.add("dragover");
+      });
+      target.addEventListener("dragleave", e => {
+        if (!target.contains(e.relatedTarget)) {
+          target.classList.remove("dragover");
+        }
+      });
+      target.addEventListener("drop", async e => {
+        e.preventDefault();
+        target.classList.remove("dragover");
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length) await loadCsvFile(files[0]);
+      });
+    }
+    enableDragDrop(dropzone);
+    enableDragDrop(schemaBox);
+
+    loadCsvBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      if (!fileInput.files.length) return;
+      await loadCsvFile(fileInput.files[0]);
+      fileInput.value = "";
+    });
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * layoutMetrics.logicalWidth;
+      const y = ((e.clientY - rect.top) / rect.height) * layoutMetrics.logicalHeight;
+
+      const { cellSize, padLeft, padTop } = layoutMetrics;
+      const c = Math.floor((x - padLeft) / cellSize) + 1;
+      const r = Math.floor((y - padTop) / cellSize) + 1;
+      const key = `${r},${c}`;
+      if (!cells.has(key)) return;
+
+      selectedKey = key;
+      if (quickPaintChk.checked) {
+        cells.get(key).type = typeSelect.value;
+      }
+      syncInspector();
+      renderAll(false);
+    });
+
+    function csvEscape(val) {
+      const s = String(val ?? "");
+      if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    downloadCsvBtn.addEventListener("click", () => {
+      const lines = ["CAPTION,ROW,COLUMN,TYPE,LEFT,RIGHT,TOP,BOTTOM,ENTRANCE,EXIT,PRIORITY,ROW LENGTH,COLUMN LENGTH"];
+      for (let r = 1; r <= maxR; r++) {
+        const rLen = rowLengths.get(r) ?? 1;
+        for (let c = 1; c <= maxC; c++) {
+          const cLen = colLengths.get(c) ?? 1;
+          const d = cells.get(`${r},${c}`) || makeDefaultCell(r, c);
+          lines.push([
+            csvEscape(d.caption.trim()),
+            r,
+            c,
+            csvEscape(d.type.trim()),
+            d.left ? "TRUE" : "FALSE",
+            d.right ? "TRUE" : "FALSE",
+            d.top ? "TRUE" : "FALSE",
+            d.bottom ? "TRUE" : "FALSE",
+            d.entrance ? "TRUE" : "FALSE",
+            d.exit ? "TRUE" : "FALSE",
+            csvEscape(sanitizePriority(d.priority)),
+            rLen,
+            cLen
+          ].join(","));
+        }
+      }
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentBaseName}_edited.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    downloadPngBtn.addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `${currentBaseName}_schema.png`;
+      a.click();
+    });
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      text = text.replace(/^\uFEFF/, "");
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { row.push(cell); cell = ""; }
+          else if (ch === "\r" && next === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { row.push(cell); rows.push(row); row = []; cell = ""; }
+          else cell += ch;
+        }
+      }
+      if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+      return rows.filter(r => r.some(c => c.trim() !== ""));
+    }
+
+    async function loadCsvFile(file) {
+      errorEl.style.display = "none";
+      try {
+        const text = await file.text();
+        const rows = parseCSV(text);
+        if (!rows.length) throw new Error("The CSV file is empty.");
+
+        const rawHeaders = rows[0];
+        formattingIssues = [];
+        rawHeaders.forEach(h => {
+          if (h !== h.trim()) formattingIssues.push(`Header '${h}' has extra spaces`);
+        });
+
+        const headers = rawHeaders.map(h => h.trim().toUpperCase().replace(/\s+/g, " "));
+        const required = ["ROW", "COLUMN", "TYPE", "CAPTION", "LEFT", "RIGHT", "TOP", "BOTTOM"];
+        const missing = required.filter(c => !headers.includes(c));
+        if (missing.length) throw new Error("Missing required columns: " + missing.join(", "));
+
+        const idx = Object.fromEntries(headers.map((h, i) => [h, i]));
+        const parsed = new Map();
+        const parsedRowLen = new Map();
+        const parsedColLen = new Map();
+        let mR = 0, mC = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const rRaw = rows[i];
+          const r = parseInt((rRaw[idx["ROW"]] || "").trim(), 10);
+          const c = parseInt((rRaw[idx["COLUMN"]] || "").trim(), 10);
+          if (isNaN(r) || isNaN(c)) continue;
+          mR = Math.max(mR, r);
+          mC = Math.max(mC, c);
+
+          if (idx["ROW LENGTH"] !== undefined && (rRaw[idx["ROW LENGTH"]] ?? "").trim() !== "") {
+            parsedRowLen.set(r, sanitizeLength(rRaw[idx["ROW LENGTH"]], 1));
+          }
+          if (idx["COLUMN LENGTH"] !== undefined && (rRaw[idx["COLUMN LENGTH"]] ?? "").trim() !== "") {
+            parsedColLen.set(c, sanitizeLength(rRaw[idx["COLUMN LENGTH"]], 1));
+          }
+
+          const rawType = rRaw[idx["TYPE"]] ?? "";
+          const rawCaption = rRaw[idx["CAPTION"]] ?? "";
+          const rawPriority = idx["PRIORITY"] !== undefined ? (rRaw[idx["PRIORITY"]] ?? "") : "";
+          if (rawType !== rawType.trim()) formattingIssues.push(`R${r}, C${c}: TYPE '${rawType}' has extra spaces`);
+          if (rawCaption !== rawCaption.trim()) formattingIssues.push(`R${r}, C${c}: CAPTION '${rawCaption}' has extra spaces`);
+          if (rawPriority !== rawPriority.trim()) formattingIssues.push(`R${r}, C${c}: PRIORITY '${rawPriority}' has extra spaces`);
+
+          const toBool = v => (v || "").trim().toUpperCase() === "TRUE";
+          parsed.set(`${r},${c}`, {
+            r, c,
+            type: rawType.trim(),
+            caption: rawCaption.trim(),
+            priority: sanitizePriority(rawPriority.trim()),
+            entrance: idx["ENTRANCE"] !== undefined ? toBool(rRaw[idx["ENTRANCE"]]) : false,
+            exit: idx["EXIT"] !== undefined ? toBool(rRaw[idx["EXIT"]]) : false,
+            left: toBool(rRaw[idx["LEFT"]]),
+            right: toBool(rRaw[idx["RIGHT"]]),
+            top: toBool(rRaw[idx["TOP"]]),
+            bottom: toBool(rRaw[idx["BOTTOM"]])
+          });
+        }
+
+        maxR = Math.max(1, mR);
+        maxC = Math.max(1, mC);
+        rowsInput.value = maxR;
+        colsInput.value = maxC;
+
+        rowLengths = new Map();
+        for (let r = 1; r <= maxR; r++) {
+          rowLengths.set(r, parsedRowLen.get(r) ?? 1);
+        }
+        colLengths = new Map();
+        for (let c = 1; c <= maxC; c++) {
+          colLengths.set(c, parsedColLen.get(c) ?? 1);
+        }
+
+        currentBaseName = file.name.replace(/\.csv$/i, "") || "layout";
+
+        cells = new Map();
+        for (let r = 1; r <= maxR; r++) {
+          for (let c = 1; c <= maxC; c++) {
+            const key = `${r},${c}`;
+            cells.set(key, parsed.get(key) || makeDefaultCell(r, c));
+          }
+        }
+        selectedKey = "1,1";
+        syncInspector();
+        renderAll(true);
+      } catch (err) {
+        errorEl.textContent = "Error: " + err.message;
+        errorEl.style.display = "block";
+      }
+    }
+
+    function runValidation() {
+      const walkable = new Set([...cells.entries()].filter(([, d]) => d.type === "Passable" || d.type === "Ramp").map(([k]) => k));
+      const visited = new Set();
+      if (walkable.size > 0) {
+        const start = walkable.values().next().value;
+        const q = [start];
+        visited.add(start);
+        while (q.length) {
+          const [r, c] = q.shift().split(",").map(Number);
+          for (const [nr, nc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]) {
+            const key = `${nr},${nc}`;
+            if (walkable.has(key) && !visited.has(key)) { visited.add(key); q.push(key); }
+          }
+        }
+      }
+      const isolated = [...walkable].filter(k => !visited.has(k)).map(k => { const [r,c] = k.split(","); return `R${r}, C${c}`; });
+
+      const inaccessible = [];
+      const offsets = { top: [-1, 0], bottom: [1, 0], left: [0, -1], right: [0, 1] };
+      for (const d of cells.values()) {
+        if (d.type === "Basket" || d.type === "Inventory") {
+          const ok = Object.entries(offsets).some(([side, [dr, dc]]) => d[side] && visited.has(`${d.r+dr},${d.c+dc}`));
+          if (!ok) inaccessible.push(`R${d.r}, C${d.c}`);
+        }
+      }
+
+      const stray = [];
+      for (const d of cells.values()) {
+        if ((d.type === "Passable" || d.type === "Wall" || d.type === "Ramp") && (d.left || d.right || d.top || d.bottom)) {
+          stray.push(`R${d.r}, C${d.c}`);
+        }
+      }
+
+      const sel = cells.get(selectedKey) || { r: 1, c: 1 };
+      const selRowLen = rowLengths.get(sel.r) ?? 1;
+      const selColLen = colLengths.get(sel.c) ?? 1;
+
+      reportBox.textContent = [
+        `Layout Validation Report (Row ${sel.r} LENGTH: ${selRowLen}, Col ${sel.c} LENGTH: ${selColLen})`,
+        `1. Connectivity: ${isolated.length === 0 ? "✅ PASS" : "❌ FAIL — Isolated: " + isolated.join(", ")}`,
+        `2. Target Accessibility: ${inaccessible.length === 0 ? "✅ PASS" : "❌ FAIL — Unreachable: " + inaccessible.join(", ")}`,
+        `3. Stray Access Flags: ${stray.length === 0 ? "✅ PASS" : "❌ FAIL — Stray flags at: " + stray.join(", ")}`,
+        `4. Formatting: ${formattingIssues.length === 0 ? "✅ PASS" : "❌ FAIL — " + formattingIssues.slice(0, 10).join("; ")}`
+      ].join("\n");
+    }
+
+    function renderAll(autoFitWide = false) {
+      const cellSize = 74;
+      const padLeft = 56, padTop = 70, padRight = 24, padBottom = 64;
+      const logicalWidth = padLeft + maxC * cellSize + padRight;
+      const logicalHeight = padTop + maxR * cellSize + padBottom;
+      layoutMetrics = { cellSize, padLeft, padTop, logicalWidth, logicalHeight };
+
+      gridSummary.textContent = `${maxR} rows × ${maxC} cols`;
+
+      const dpr = 2;
+      canvas.width = logicalWidth * dpr;
+      canvas.height = logicalHeight * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      const sel = cells.get(selectedKey) || { r: 1, c: 1 };
+      const selRowLen = rowLengths.get(sel.r) ?? 1;
+      const selColLen = colLengths.get(sel.c) ?? 1;
+
+      ctx.fillStyle = "#1f2328";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        `${currentBaseName}.csv (${maxR}x${maxC} | R${sel.r} LEN: ${selRowLen}, C${sel.c} LEN: ${selColLen})`,
+        logicalWidth / 2,
+        28
+      );
+
+      ctx.font = "12px sans-serif";
+      ctx.fillStyle = "#57606a";
+      for (let c = 1; c <= maxC; c++) {
+        ctx.fillText(`C${c}`, padLeft + (c - 0.5) * cellSize, padTop - 12);
+      }
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let r = 1; r <= maxR; r++) {
+        ctx.fillText(`R${r}`, padLeft - 10, padTop + (r - 0.5) * cellSize);
+      }
+
+      const counts = {};
+      for (const d of cells.values()) {
+        counts[d.type] = (counts[d.type] || 0) + 1;
+        const x = padLeft + (d.c - 1) * cellSize;
+        const y = padTop + (d.r - 1) * cellSize;
+
+        ctx.fillStyle = TYPE_COLORS[d.type] || "#ffffff";
+        ctx.fillRect(x, y, cellSize, cellSize);
+        ctx.strokeStyle = "#888888";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, cellSize, cellSize);
+
+        ctx.strokeStyle = "#e74c3c";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        if (d.top)    { ctx.moveTo(x, y + 2); ctx.lineTo(x + cellSize, y + 2); }
+        if (d.bottom) { ctx.moveTo(x, y + cellSize - 2); ctx.lineTo(x + cellSize, y + cellSize - 2); }
+        if (d.left)   { ctx.moveTo(x + 2, y); ctx.lineTo(x + 2, y + cellSize); }
+        if (d.right)  { ctx.moveTo(x + cellSize - 2, y); ctx.lineTo(x + cellSize - 2, y + cellSize); }
+        ctx.stroke();
+
+        ctx.font = "bold 9.5px sans-serif";
+        ctx.textBaseline = "top";
+        if (d.entrance) {
+          ctx.fillStyle = "#1a7f37";
+          ctx.textAlign = "left";
+          ctx.fillText("IN", x + 5, y + 5);
+        }
+        if (d.exit) {
+          ctx.fillStyle = "#b45309";
+          ctx.textAlign = "right";
+          ctx.fillText("OUT", x + cellSize - 5, y + 5);
+        }
+
+        if (d.priority !== "") {
+          ctx.fillStyle = "#0969da";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(`P:${d.priority}`, x + cellSize - 5, y + cellSize - 4);
+        }
+
+        const label = d.caption || (d.type === "Wall" || d.type === "Ramp" ? d.type : "");
+        if (label) {
+          ctx.font = (!d.caption ? "italic " : "600 ") + "11.5px sans-serif";
+          const textW = Math.min(cellSize - 10, ctx.measureText(label).width + 6);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.fillRect(x + (cellSize - textW) / 2, y + cellSize / 2 - 8, textW, 16);
+
+          ctx.fillStyle = "#1f2328";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x + cellSize / 2, y + cellSize / 2, cellSize - 8);
+        }
+
+        if (`${d.r},${d.c}` === selectedKey) {
+          ctx.strokeStyle = "#0969da";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+        }
+      }
+
+      const legendItems = Object.entries(counts).filter(([, cnt]) => cnt > 0);
+      const legendY = padTop + maxR * cellSize + 34;
+      let lx = padLeft;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.font = "12px sans-serif";
+
+      for (const [type, cnt] of legendItems) {
+        ctx.fillStyle = TYPE_COLORS[type] || "#ffffff";
+        ctx.fillRect(lx, legendY - 7, 14, 14);
+        ctx.strokeStyle = "#888888";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx, legendY - 7, 14, 14);
+        ctx.fillStyle = "#1f2328";
+        const text = `${type} (${cnt})`;
+        ctx.fillText(text, lx + 20, legendY);
+        lx += ctx.measureText(text).width + 38;
+      }
+
+      ctx.strokeStyle = "#e74c3c";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(lx, legendY);
+      ctx.lineTo(lx + 16, legendY);
+      ctx.stroke();
+      ctx.fillStyle = "#1f2328";
+      ctx.fillText("Access Point", lx + 22, legendY);
+
+      if (autoFitWide) {
+        fitToBoxWidth();
+      } else {
+        applyCanvasDisplayScale();
+      }
+
+      runValidation();
+    }
+
+    initGrid(4, 5, false, false);
+  </script>
+</body>
+</html>
