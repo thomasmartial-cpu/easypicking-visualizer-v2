@@ -4,31 +4,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
+    /* Base reset and full-page styling without nested scrollbars */
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 14px; background: #f6f8fa; color: #1f2328; }
-    .container { max-width: 1240px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    h1 { margin: 0 0 4px; font-size: 21px; }
-    .subtitle { margin: 0 0 12px; color: #57606a; font-size: 13.5px; }
+    html, body { margin: 0; padding: 0; width: 100%; background: #ffffff; color: #1f2328; overflow-x: hidden; }
+    .container { width: 100%; max-width: 100%; margin: 0; background: #ffffff; padding: 10px 14px 16px; }
+    h1 { margin: 0 0 1px; font-size: 18px; }
+    .subtitle { margin: 0 0 8px; color: #57606a; font-size: 12px; }
 
+    /* Drag-and-drop file banner */
     .dropzone {
-      border: 2px dashed #0969da; border-radius: 10px; padding: 12px 16px;
-      text-align: center; background: #f0f6ff; margin-bottom: 12px; transition: 0.2s;
+      border: 2px dashed #0969da; border-radius: 8px; padding: 7px 12px;
+      text-align: center; background: #f0f6ff; margin-bottom: 8px; transition: 0.2s;
     }
     .dropzone.dragover { background: #dbeafe; border-color: #0550ae; }
-    .dropzone p { margin: 0 0 2px; font-size: 13.5px; font-weight: 600; color: #0969da; }
-    .dropzone small { display: block; color: #57606a; font-size: 11.5px; }
+    .dropzone p { margin: 0 0 1px; font-size: 12.5px; font-weight: 600; color: #0969da; }
+    .dropzone small { display: block; color: #57606a; font-size: 11px; }
 
+    /* Top action & grid-size toolbar */
     .toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      padding: 10px 12px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      padding: 6px 10px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; margin-bottom: 10px;
     }
-    .toolbar label { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-    .toolbar input[type="number"] { width: 62px; padding: 5px 6px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 12.5px; }
+    .toolbar label { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+    .toolbar input[type="number"] { width: 56px; padding: 3px 6px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 12px; }
     input[type="file"] { display: none; }
 
+    /* Reusable button styles */
     .btn {
-      padding: 7px 12px; background: #0969da; color: #fff; border: none; border-radius: 6px;
-      font-weight: 600; font-size: 12.5px; cursor: pointer;
+      padding: 5px 10px; background: #0969da; color: #fff; border: none; border-radius: 6px;
+      font-weight: 600; font-size: 12px; cursor: pointer;
     }
     .btn:hover { background: #0550ae; }
     .btn-secondary { background: #ffffff; color: #1f2328; border: 1px solid #d0d7de; }
@@ -36,57 +40,73 @@
     .btn-success { background: #1a7f37; }
     .btn-success:hover { background: #15692e; }
 
-    .workspace { display: grid; grid-template-columns: 1fr 235px; gap: 14px; align-items: start; }
+    /* Main 2-column editor layout: grid + 235px inspector */
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 235px; gap: 12px; align-items: start; width: 100%; }
     @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
 
+    /* Grid container & sticky title bar */
     .schema-box {
-      border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 12px;
-      background: #fff; overflow: auto; max-height: 760px;
+      border: 1px solid #d0d7de; border-radius: 8px; padding: 8px 10px;
+      background: #fff; overflow: visible; width: 100%;
     }
-    .canvas-bar {
+    .canvas-title-bar {
+      position: sticky; top: 0; z-index: 5;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; margin-bottom: 8px; font-size: 12px; color: #57606a;
+      gap: 6px; padding: 6px 8px; margin-bottom: 6px;
+      background: #f6f8fa; border: 1px solid #e5e7eb; border-radius: 6px;
     }
-    .zoom-controls { display: flex; align-items: center; gap: 5px; }
-    .zoom-label { min-width: 44px; text-align: center; font-weight: 600; color: #1f2328; }
-    .canvas-scroll { text-align: center; overflow: auto; }
-    canvas { height: auto; cursor: pointer; display: inline-block; }
+    .canvas-title { font-size: 13.5px; font-weight: 700; color: #1f2328; }
+    .canvas-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; color: #57606a; }
+    .zoom-controls { display: flex; align-items: center; gap: 4px; }
+    .zoom-label { min-width: 40px; text-align: center; font-weight: 600; color: #1f2328; }
+    .canvas-scroll { text-align: center; overflow: visible; width: 100%; }
+    canvas { height: auto; cursor: pointer; display: inline-block; max-width: 100%; }
 
+    /* Color swatches & validation rules panel */
     .legend-rules {
-      margin-top: 14px; padding: 12px 16px; background: #fafbfc; border: 1px solid #d0d7de;
-      border-radius: 8px; font-size: 12.5px; line-height: 1.55;
+      margin-top: 8px; padding: 9px 12px; background: #fafbfc; border: 1px solid #d0d7de;
+      border-radius: 8px; font-size: 11.5px; line-height: 1.4;
     }
-    .legend-rules h4 { margin: 0 0 6px; font-size: 13px; color: #1f2328; }
-    .legend-rules ul { margin: 0; padding-left: 18px; }
-    .legend-rules li { margin-bottom: 4px; }
+    .legend-rules h4 { margin: 0 0 6px; font-size: 12px; color: #1f2328; }
+    .swatch-row {
+      display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+      padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #e5e7eb;
+    }
+    .swatch-item { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #1f2328; }
+    .swatch-box { width: 14px; height: 14px; border: 1px solid #888888; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+    .swatch-line { width: 16px; height: 0; border-top: 4px solid #e74c3c; display: inline-block; flex-shrink: 0; }
+    .legend-rules ul { margin: 0; padding-left: 16px; }
+    .legend-rules li { margin-bottom: 2px; }
 
+    /* Right-hand cell inspector panel */
     .panel {
-      border: 1px solid #d0d7de; border-radius: 8px; padding: 11px 12px; background: #fafbfc;
+      border: 1px solid #d0d7de; border-radius: 8px; padding: 9px 11px; background: #fafbfc;
     }
-    .panel h3 { margin: 0 0 8px; font-size: 13.5px; }
-    .field { margin-bottom: 8px; }
-    .field label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; color: #57606a; }
+    .panel h3 { margin: 0 0 6px; font-size: 13px; }
+    .field { margin-bottom: 6px; }
+    .field label { display: block; font-size: 10.5px; font-weight: 600; margin-bottom: 2px; color: #57606a; }
     .field select, .field input[type="text"], .field input[type="number"] {
-      width: 100%; padding: 5px 7px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 12px; background: #fff;
+      width: 100%; padding: 4px 6px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 11.5px; background: #fff;
     }
 
-    .access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px; }
+    .access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 3px; }
     .access-item {
-      display: flex; align-items: center; gap: 4px; padding: 4px 6px;
-      background: #fff; border: 1px solid #d0d7de; border-radius: 5px; font-size: 11.5px;
+      display: flex; align-items: center; gap: 4px; padding: 3px 5px;
+      background: #fff; border: 1px solid #d0d7de; border-radius: 5px; font-size: 11px;
     }
     .access-item input { accent-color: #e74c3c; margin: 0; }
 
     .paint-mode {
-      margin-top: 9px; padding-top: 8px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #57606a; line-height: 1.35;
+      margin-top: 7px; padding-top: 6px; border-top: 1px solid #e5e7eb; font-size: 10.5px; color: #57606a; line-height: 1.3;
     }
     .paint-mode label { display: flex; align-items: flex-start; gap: 5px; font-weight: 600; color: #1f2328; cursor: pointer; }
     .paint-mode input { margin-top: 2px; flex-shrink: 0; }
 
-    #error { margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: #ffebe9; color: #cf222e; display: none; font-size: 13px; }
+    /* Error banner & validation report output */
+    #error { margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; background: #ffebe9; color: #cf222e; display: none; font-size: 12px; }
     .report {
-      margin-top: 14px; padding: 14px 18px; background: #f6f8fa; border: 1px solid #d0d7de;
-      border-radius: 8px; white-space: pre-wrap; line-height: 1.6; font-size: 13px;
+      margin-top: 8px; padding: 9px 12px; background: #f6f8fa; border: 1px solid #d0d7de;
+      border-radius: 8px; white-space: pre-wrap; line-height: 1.45; font-size: 12px;
     }
   </style>
 </head>
@@ -95,11 +115,13 @@
     <h1>EasyPicking Layout Visualizer &amp; Editor</h1>
     <p class="subtitle">Hello, welcome to the EasyPicking Layout Visualizer: please put your layout.csv file or click any cell to edit</p>
 
+    <!-- File drop target -->
     <div class="dropzone" id="dropzone">
       <p>Drag &amp; drop your <strong>layout.csv</strong> file here</p>
       <small>Or use "Load layout.csv" below — click any cell to edit TYPE, CAPTION, PRIORITY, ENTRANCE/EXIT, access sides, and ROW/COLUMN LENGTH</small>
     </div>
 
+    <!-- Main toolbar: load CSV, grid dimensions, and export actions -->
     <div class="toolbar">
       <button type="button" class="btn" id="loadCsvBtn">Load layout.csv</button>
       <input type="file" id="fileInput" accept=".csv,text/csv" />
@@ -116,14 +138,18 @@
 
     <div class="workspace">
       <div>
+        <!-- Grid canvas + single sticky header bar -->
         <div class="schema-box" id="schemaBox">
-          <div class="canvas-bar">
-            <span id="gridSummary">4 rows × 5 cols</span>
-            <div class="zoom-controls">
-              <button type="button" class="btn btn-secondary" id="zoomOutBtn">−</button>
-              <span class="zoom-label" id="zoomLabel">100%</span>
-              <button type="button" class="btn btn-secondary" id="zoomInBtn">+</button>
-              <button type="button" class="btn btn-secondary" id="fitWidthBtn">Fit Width</button>
+          <div class="canvas-title-bar">
+            <div class="canvas-title" id="canvasTitleText">layout.csv (4x5 | R1 LEN: 1, C1 LEN: 1)</div>
+            <div class="canvas-meta">
+              <span id="gridSummary">4 rows × 5 cols</span>
+              <div class="zoom-controls">
+                <button type="button" class="btn btn-secondary" id="zoomOutBtn">−</button>
+                <span class="zoom-label" id="zoomLabel">100%</span>
+                <button type="button" class="btn btn-secondary" id="zoomInBtn">+</button>
+                <button type="button" class="btn btn-secondary" id="fitWidthBtn">Fit Width</button>
+              </div>
             </div>
           </div>
           <div class="canvas-scroll">
@@ -131,8 +157,10 @@
           </div>
         </div>
 
+        <!-- Swatch legend + validation rule descriptions -->
         <div class="legend-rules" id="legendRules">
           <h4>Legend &amp; Validation Rules</h4>
+          <div class="swatch-row" id="swatchRow"></div>
           <ul>
             <li><strong>Connectivity:</strong> Verify that all Passable and Ramp cells form a single connected network (no isolated paths).</li>
             <li><strong>Target Accessibility:</strong> Verify that every Basket and Inventory cell has at least one TRUE access side directly facing a reachable Passable or Ramp cell.</li>
@@ -142,6 +170,7 @@
         </div>
       </div>
 
+      <!-- Inspector for editing the currently selected cell and its row/column length -->
       <div class="panel" id="inspector">
         <h3 id="cellTitle">Selected Cell: R1, C1</h3>
 
@@ -204,6 +233,7 @@
   </div>
 
   <script>
+    // Color palette for each supported cell TYPE
     const TYPE_COLORS = {
       Passable: "#f0f0f0",
       Basket: "#ffe5b4",
@@ -212,8 +242,16 @@
       Ramp: "#aed6f1"
     };
 
+    // Exact CSV column order required for exports
+    const CSV_HEADERS = [
+      "CAPTION", "ROW", "COLUMN", "TYPE", "LEFT", "RIGHT", "TOP", "BOTTOM",
+      "ENTRANCE", "EXIT", "PRIORITY", "ROW LENGTH", "COLUMN LENGTH"
+    ];
+
+    // DOM references
     const dropzone = document.getElementById("dropzone");
     const schemaBox = document.getElementById("schemaBox");
+    const swatchRow = document.getElementById("swatchRow");
     const canvas = document.getElementById("gridCanvas");
     const fileInput = document.getElementById("fileInput");
     const loadCsvBtn = document.getElementById("loadCsvBtn");
@@ -230,6 +268,7 @@
     const zoomInBtn = document.getElementById("zoomInBtn");
     const fitWidthBtn = document.getElementById("fitWidthBtn");
     const zoomLabel = document.getElementById("zoomLabel");
+    const canvasTitleText = document.getElementById("canvasTitleText");
     const gridSummary = document.getElementById("gridSummary");
     const errorEl = document.getElementById("error");
     const reportBox = document.getElementById("reportBox");
@@ -246,16 +285,21 @@
     const accRight = document.getElementById("accRight");
     const quickPaintChk = document.getElementById("quickPaintChk");
 
-    let cells = new Map();
-    let maxR = 4, maxC = 5;
-    let rowLengths = new Map();
-    let colLengths = new Map();
-    let selectedKey = "1,1";
-    let currentBaseName = "layout";
-    let formattingIssues = [];
-    let zoomScale = 1;
-    let layoutMetrics = { cellSize: 74, padLeft: 56, padTop: 70, logicalWidth: 450, logicalHeight: 420 };
+    // Application state
+    let cells = new Map();               // "row,col" -> cell object
+    let maxR = 4, maxC = 5;            // Grid row and column counts
+    let rowLengths = new Map();        // row index (1..maxR) -> ROW LENGTH measure
+    let colLengths = new Map();        // col index (1..maxC) -> COLUMN LENGTH measure
+    let selectedKey = "1,1";           // Currently selected cell key
+    let currentBaseName = "layout";    // Base filename (without .csv)
+    let formattingIssues = [];       // Leading/trailing whitespace issues found on import
+    let zoomScale = 1;                 // Display zoom factor for the canvas
+    let layoutMetrics = { cellSize: 74, padLeft: 56, padTop: 34, logicalWidth: 450, logicalHeight: 350 };
 
+    // Reusable scratch canvas for measuring legend line wrapping
+    const measureCtx = document.createElement("canvas").getContext("2d");
+
+    // Keep PRIORITY either empty or a positive integer string ("1", "2", "3"...)
     function sanitizePriority(raw) {
       const digitsOnly = String(raw ?? "").replace(/\D+/g, "");
       if (!digitsOnly) return "";
@@ -263,6 +307,7 @@
       return Number.isFinite(parsed) && parsed >= 1 ? String(parsed) : "";
     }
 
+    // Keep row/column length as a positive number (defaulting to fallback if invalid)
     function sanitizeLength(raw, fallback = 1) {
       const val = parseFloat(String(raw ?? "").trim());
       return Number.isFinite(val) && val > 0 ? val : fallback;
@@ -283,8 +328,9 @@
       };
     }
 
+    // Adjust display zoom while keeping underlying canvas resolution crisp
     function setZoom(nextScale) {
-      zoomScale = Math.max(0.45, Math.min(2.0, Math.round(nextScale * 20) / 20));
+      zoomScale = Math.max(0.35, Math.min(2.0, Math.round(nextScale * 20) / 20));
       zoomLabel.textContent = `${Math.round(zoomScale * 100)}%`;
       applyCanvasDisplayScale();
     }
@@ -294,18 +340,21 @@
       canvas.style.height = `${Math.round(layoutMetrics.logicalHeight * zoomScale)}px`;
     }
 
+    // Scale grid to fit inside the available box width (capped at 115%)
     function fitToBoxWidth() {
-      const available = schemaBox.clientWidth - 28;
+      const available = schemaBox.clientWidth - 24;
       if (available > 120 && layoutMetrics.logicalWidth > 0) {
-        setZoom(Math.min(1.25, available / layoutMetrics.logicalWidth));
+        setZoom(Math.min(1.15, available / layoutMetrics.logicalWidth));
       }
     }
 
     zoomOutBtn.addEventListener("click", () => setZoom(zoomScale - 0.1));
     zoomInBtn.addEventListener("click", () => setZoom(zoomScale + 0.1));
     fitWidthBtn.addEventListener("click", fitToBoxWidth);
+    window.addEventListener("resize", fitToBoxWidth);
 
-    function initGrid(rows, cols, preserveExisting = false, autoFitWide = false) {
+    // Build or resize the grid while optionally keeping existing cells and lengths
+    function initGrid(rows, cols, preserveExisting = false, autoFitWide = true) {
       maxR = Math.max(1, Math.min(50, rows));
       maxC = Math.max(1, Math.min(50, cols));
       rowsInput.value = maxR;
@@ -315,10 +364,12 @@
       for (let r = 1; r <= maxR; r++) {
         nextRowLengths.set(r, preserveExisting && rowLengths.has(r) ? rowLengths.get(r) : 1);
       }
+
       const nextColLengths = new Map();
       for (let c = 1; c <= maxC; c++) {
         nextColLengths.set(c, preserveExisting && colLengths.has(c) ? colLengths.get(c) : 1);
       }
+
       rowLengths = nextRowLengths;
       colLengths = nextColLengths;
 
@@ -326,20 +377,17 @@
       for (let r = 1; r <= maxR; r++) {
         for (let c = 1; c <= maxC; c++) {
           const key = `${r},${c}`;
-          if (preserveExisting && cells.has(key)) {
-            const existing = cells.get(key);
-            nextCells.set(key, { ...existing, r, c });
-          } else {
-            nextCells.set(key, makeDefaultCell(r, c));
-          }
+          nextCells.set(key, preserveExisting && cells.has(key) ? { ...cells.get(key), r, c } : makeDefaultCell(r, c));
         }
       }
+
       cells = nextCells;
       if (!cells.has(selectedKey)) selectedKey = "1,1";
       syncInspector();
       renderAll(autoFitWide);
     }
 
+    // Populate the inspector form from the selected cell
     function syncInspector() {
       const d = cells.get(selectedKey);
       if (!d) return;
@@ -359,13 +407,13 @@
       accRight.checked = d.right;
     }
 
+    // Apply cell-level inspector edits back to the selected cell
     function updateSelectedFromInspector() {
       const d = cells.get(selectedKey);
       if (!d) return;
       const cleanPriority = sanitizePriority(priorityInput.value);
-      if (priorityInput.value !== cleanPriority) {
-        priorityInput.value = cleanPriority;
-      }
+      if (priorityInput.value !== cleanPriority) priorityInput.value = cleanPriority;
+
       d.type = typeSelect.value;
       d.caption = captionInput.value;
       d.priority = cleanPriority;
@@ -378,6 +426,7 @@
       renderAll(false);
     }
 
+    // Apply per-row ROW LENGTH and per-column COLUMN LENGTH for the selected cell's row/column
     function updateRowOrColLength() {
       const d = cells.get(selectedKey);
       if (!d) return;
@@ -386,16 +435,10 @@
       renderAll(false);
     }
 
-    typeSelect.addEventListener("change", updateSelectedFromInspector);
-    captionInput.addEventListener("input", updateSelectedFromInspector);
-    priorityInput.addEventListener("input", updateSelectedFromInspector);
-    entranceChk.addEventListener("change", updateSelectedFromInspector);
-    exitChk.addEventListener("change", updateSelectedFromInspector);
-    accTop.addEventListener("change", updateSelectedFromInspector);
-    accBottom.addEventListener("change", updateSelectedFromInspector);
-    accLeft.addEventListener("change", updateSelectedFromInspector);
-    accRight.addEventListener("change", updateSelectedFromInspector);
-
+    // Bind inspector & toolbar event listeners
+    [typeSelect, captionInput, priorityInput, entranceChk, exitChk, accTop, accBottom, accLeft, accRight].forEach(el => {
+      el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", updateSelectedFromInspector);
+    });
     rowLenInput.addEventListener("input", updateRowOrColLength);
     colLenInput.addEventListener("input", updateRowOrColLength);
 
@@ -404,6 +447,7 @@
       initGrid(parseInt(rowsInput.value, 10) || 4, parseInt(colsInput.value, 10) || 5, true, true);
     });
 
+    // Enable drag-and-drop CSV loading on a target container
     function enableDragDrop(target) {
       target.addEventListener("dragover", e => {
         e.preventDefault();
@@ -411,9 +455,7 @@
         target.classList.add("dragover");
       });
       target.addEventListener("dragleave", e => {
-        if (!target.contains(e.relatedTarget)) {
-          target.classList.remove("dragover");
-        }
+        if (!target.contains(e.relatedTarget)) target.classList.remove("dragover");
       });
       target.addEventListener("drop", async e => {
         e.preventDefault();
@@ -425,6 +467,7 @@
     enableDragDrop(dropzone);
     enableDragDrop(schemaBox);
 
+    // File picker fallback
     loadCsvBtn.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", async () => {
       if (!fileInput.files.length) return;
@@ -432,7 +475,8 @@
       fileInput.value = "";
     });
 
-    canvas.addEventListener("click", (e) => {
+    // Select a cell when clicking on the canvas (and optionally stamp current TYPE)
+    canvas.addEventListener("click", e => {
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * layoutMetrics.logicalWidth;
       const y = ((e.clientY - rect.top) / rect.height) * layoutMetrics.logicalHeight;
@@ -444,23 +488,21 @@
       if (!cells.has(key)) return;
 
       selectedKey = key;
-      if (quickPaintChk.checked) {
-        cells.get(key).type = typeSelect.value;
-      }
+      if (quickPaintChk.checked) cells.get(key).type = typeSelect.value;
       syncInspector();
       renderAll(false);
     });
 
     function csvEscape(val) {
       const s = String(val ?? "");
-      if (s.includes(",") || s.includes('"') || s.includes("\n")) {
-        return '"' + s.replace(/"/g, '""') + '"';
-      }
-      return s;
+      return s.includes(",") || s.includes('"') || s.includes("\n")
+        ? '"' + s.replace(/"/g, '""') + '"'
+        : s;
     }
 
+    // Export grid state to CSV in the exact required header order
     downloadCsvBtn.addEventListener("click", () => {
-      const lines = ["CAPTION,ROW,COLUMN,TYPE,LEFT,RIGHT,TOP,BOTTOM,ENTRANCE,EXIT,PRIORITY,ROW LENGTH,COLUMN LENGTH"];
+      const lines = [CSV_HEADERS.join(",")];
       for (let r = 1; r <= maxR; r++) {
         const rLen = rowLengths.get(r) ?? 1;
         for (let c = 1; c <= maxC; c++) {
@@ -492,13 +534,17 @@
       URL.revokeObjectURL(url);
     });
 
+    // Export PNG without the blue cell-selection border, then restore selection highlight on screen
     downloadPngBtn.addEventListener("click", () => {
+      renderAll(false, true);
       const a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
       a.download = `${currentBaseName}_schema.png`;
       a.click();
+      renderAll(false, false);
     });
 
+    // RFC-style CSV parser supporting quoted fields and CRLF/LF line endings
     function parseCSV(text) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -521,6 +567,7 @@
       return rows.filter(r => r.some(c => c.trim() !== ""));
     }
 
+    // Parse a CSV file, record formatting issues, and populate grid state
     async function loadCsvFile(file) {
       errorEl.style.display = "none";
       try {
@@ -588,13 +635,10 @@
         colsInput.value = maxC;
 
         rowLengths = new Map();
-        for (let r = 1; r <= maxR; r++) {
-          rowLengths.set(r, parsedRowLen.get(r) ?? 1);
-        }
+        for (let r = 1; r <= maxR; r++) rowLengths.set(r, parsedRowLen.get(r) ?? 1);
+
         colLengths = new Map();
-        for (let c = 1; c <= maxC; c++) {
-          colLengths.set(c, parsedColLen.get(c) ?? 1);
-        }
+        for (let c = 1; c <= maxC; c++) colLengths.set(c, parsedColLen.get(c) ?? 1);
 
         currentBaseName = file.name.replace(/\.csv$/i, "") || "layout";
 
@@ -605,6 +649,7 @@
             cells.set(key, parsed.get(key) || makeDefaultCell(r, c));
           }
         }
+
         selectedKey = "1,1";
         syncInspector();
         renderAll(true);
@@ -614,7 +659,105 @@
       }
     }
 
+    // Update HTML color swatches inside the Legend & Validation Rules card
+    function updateSwatchLegend(counts) {
+      swatchRow.innerHTML = "";
+      for (const [type, color] of Object.entries(TYPE_COLORS)) {
+        const cnt = counts[type] || 0;
+        const item = document.createElement("span");
+        item.className = "swatch-item";
+
+        const box = document.createElement("span");
+        box.className = "swatch-box";
+        box.style.backgroundColor = color;
+
+        const text = document.createElement("span");
+        text.textContent = `${type} (${cnt})`;
+
+        item.appendChild(box);
+        item.appendChild(text);
+        swatchRow.appendChild(item);
+      }
+
+      const apItem = document.createElement("span");
+      apItem.className = "swatch-item";
+      const line = document.createElement("span");
+      line.className = "swatch-line";
+      const apText = document.createElement("span");
+      apText.textContent = "Access Point";
+      apItem.appendChild(line);
+      apItem.appendChild(apText);
+      swatchRow.appendChild(apItem);
+    }
+
+    // Compute wrapped legend rows so both canvas height and drawing stay in sync
+    function computeLegendRows(counts, padLeft, logicalWidth) {
+      measureCtx.font = "12px sans-serif";
+      const items = Object.entries(TYPE_COLORS).map(([type, color]) => ({
+        kind: "box",
+        color,
+        label: `${type} (${counts[type] || 0})`
+      }));
+      items.push({ kind: "line", color: "#e74c3c", label: "Access Point" });
+
+      const maxRowWidth = Math.max(240, logicalWidth - padLeft - 20);
+      const lines = [[]];
+      let curX = 0;
+
+      for (const item of items) {
+        const iconW = item.kind === "box" ? 20 : 22;
+        const itemW = iconW + measureCtx.measureText(item.label).width + 22;
+        if (curX > 0 && curX + itemW > maxRowWidth) {
+          lines.push([]);
+          curX = 0;
+        }
+        lines[lines.length - 1].push(item);
+        curX += itemW;
+      }
+
+      return lines;
+    }
+
+    // Draw the legend onto the canvas below the grid
+    function drawCanvasLegend(ctx, lines, padLeft, startY, rowHeight) {
+      ctx.save();
+      ctx.font = "12px sans-serif";
+      ctx.textBaseline = "middle";
+
+      lines.forEach((lineItems, rowIdx) => {
+        const y = startY + rowIdx * rowHeight;
+        let lx = padLeft;
+        for (const item of lineItems) {
+          ctx.textAlign = "left";
+          if (item.kind === "box") {
+            ctx.fillStyle = item.color;
+            ctx.fillRect(lx, y - 7, 14, 14);
+            ctx.strokeStyle = "#888888";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(lx, y - 7, 14, 14);
+            ctx.fillStyle = "#1f2328";
+            ctx.fillText(item.label, lx + 20, y);
+            lx += 20 + ctx.measureText(item.label).width + 22;
+          } else {
+            ctx.strokeStyle = item.color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(lx, y);
+            ctx.lineTo(lx + 16, y);
+            ctx.stroke();
+            ctx.fillStyle = "#1f2328";
+            ctx.fillText(item.label, lx + 22, y);
+            lx += 22 + ctx.measureText(item.label).width + 22;
+          }
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // Run the 4 layout validation checks and update the report box
     function runValidation() {
+      // 1. Connectivity: BFS across Passable and Ramp cells
       const walkable = new Set([...cells.entries()].filter(([, d]) => d.type === "Passable" || d.type === "Ramp").map(([k]) => k));
       const visited = new Set();
       if (walkable.size > 0) {
@@ -623,23 +766,31 @@
         visited.add(start);
         while (q.length) {
           const [r, c] = q.shift().split(",").map(Number);
-          for (const [nr, nc] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]) {
+          for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
             const key = `${nr},${nc}`;
-            if (walkable.has(key) && !visited.has(key)) { visited.add(key); q.push(key); }
+            if (walkable.has(key) && !visited.has(key)) {
+              visited.add(key);
+              q.push(key);
+            }
           }
         }
       }
-      const isolated = [...walkable].filter(k => !visited.has(k)).map(k => { const [r,c] = k.split(","); return `R${r}, C${c}`; });
+      const isolated = [...walkable].filter(k => !visited.has(k)).map(k => {
+        const [r, c] = k.split(",");
+        return `R${r}, C${c}`;
+      });
 
+      // 2. Target Accessibility: Basket/Inventory must face a reachable Passable/Ramp cell on a TRUE side
       const inaccessible = [];
       const offsets = { top: [-1, 0], bottom: [1, 0], left: [0, -1], right: [0, 1] };
       for (const d of cells.values()) {
         if (d.type === "Basket" || d.type === "Inventory") {
-          const ok = Object.entries(offsets).some(([side, [dr, dc]]) => d[side] && visited.has(`${d.r+dr},${d.c+dc}`));
+          const ok = Object.entries(offsets).some(([side, [dr, dc]]) => d[side] && visited.has(`${d.r + dr},${d.c + dc}`));
           if (!ok) inaccessible.push(`R${d.r}, C${d.c}`);
         }
       }
 
+      // 3. Stray Access Flags: Passable, Wall, and Ramp cells should not have access flags set to TRUE
       const stray = [];
       for (const d of cells.values()) {
         if ((d.type === "Passable" || d.type === "Wall" || d.type === "Ramp") && (d.left || d.right || d.top || d.bottom)) {
@@ -660,13 +811,32 @@
       ].join("\n");
     }
 
-    function renderAll(autoFitWide = false) {
+    function getHeaderTitle() {
+      const sel = cells.get(selectedKey) || { r: 1, c: 1 };
+      const selRowLen = rowLengths.get(sel.r) ?? 1;
+      const selColLen = colLengths.get(sel.c) ?? 1;
+      return `${currentBaseName}.csv (${maxR}x${maxC} | R${sel.r} LEN: ${selRowLen}, C${sel.c} LEN: ${selColLen})`;
+    }
+
+    // Render sticky header, HTML legend swatches, validation report, and high-DPI grid canvas
+    function renderAll(autoFitWide = true, hideSelection = false) {
       const cellSize = 74;
-      const padLeft = 56, padTop = 70, padRight = 24, padBottom = 64;
+      const padLeft = 56, padTop = 34, padRight = 24;
+      const legendRowHeight = 24;
+      const gridBottomY = padTop + maxR * cellSize;
       const logicalWidth = padLeft + maxC * cellSize + padRight;
-      const logicalHeight = padTop + maxR * cellSize + padBottom;
+
+      const counts = {};
+      for (const d of cells.values()) {
+        counts[d.type] = (counts[d.type] || 0) + 1;
+      }
+
+      const legendLines = computeLegendRows(counts, padLeft, logicalWidth);
+      const legendStartY = gridBottomY + 24;
+      const logicalHeight = legendStartY + legendLines.length * legendRowHeight + 14;
       layoutMetrics = { cellSize, padLeft, padTop, logicalWidth, logicalHeight };
 
+      canvasTitleText.textContent = getHeaderTitle();
       gridSummary.textContent = `${maxR} rows × ${maxC} cols`;
 
       const dpr = 2;
@@ -678,23 +848,13 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
-      const sel = cells.get(selectedKey) || { r: 1, c: 1 };
-      const selRowLen = rowLengths.get(sel.r) ?? 1;
-      const selColLen = colLengths.get(sel.c) ?? 1;
-
-      ctx.fillStyle = "#1f2328";
-      ctx.font = "bold 16px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(
-        `${currentBaseName}.csv (${maxR}x${maxC} | R${sel.r} LEN: ${selRowLen}, C${sel.c} LEN: ${selColLen})`,
-        logicalWidth / 2,
-        28
-      );
-
+      // Axis labels (title stays in the sticky bar above the canvas)
       ctx.font = "12px sans-serif";
       ctx.fillStyle = "#57606a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
       for (let c = 1; c <= maxC; c++) {
-        ctx.fillText(`C${c}`, padLeft + (c - 0.5) * cellSize, padTop - 12);
+        ctx.fillText(`C${c}`, padLeft + (c - 0.5) * cellSize, padTop - 10);
       }
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
@@ -702,9 +862,8 @@
         ctx.fillText(`R${r}`, padLeft - 10, padTop + (r - 0.5) * cellSize);
       }
 
-      const counts = {};
+      // Draw each grid cell, access edges, badges, caption, and optional selection highlight
       for (const d of cells.values()) {
-        counts[d.type] = (counts[d.type] || 0) + 1;
         const x = padLeft + (d.c - 1) * cellSize;
         const y = padTop + (d.r - 1) * cellSize;
 
@@ -714,6 +873,7 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(x, y, cellSize, cellSize);
 
+        // Red access edges
         ctx.strokeStyle = "#e74c3c";
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -723,6 +883,7 @@
         if (d.right)  { ctx.moveTo(x + cellSize - 2, y); ctx.lineTo(x + cellSize - 2, y + cellSize); }
         ctx.stroke();
 
+        // ENTRANCE (IN) and EXIT (OUT) top corner markers
         ctx.font = "bold 9.5px sans-serif";
         ctx.textBaseline = "top";
         if (d.entrance) {
@@ -736,6 +897,7 @@
           ctx.fillText("OUT", x + cellSize - 5, y + 5);
         }
 
+        // PRIORITY marker in bottom-right corner
         if (d.priority !== "") {
           ctx.fillStyle = "#0969da";
           ctx.font = "bold 10px sans-serif";
@@ -744,6 +906,7 @@
           ctx.fillText(`P:${d.priority}`, x + cellSize - 5, y + cellSize - 4);
         }
 
+        // Centered caption or default label for Wall/Ramp
         const label = d.caption || (d.type === "Wall" || d.type === "Ramp" ? d.type : "");
         if (label) {
           ctx.font = (!d.caption ? "italic " : "600 ") + "11.5px sans-serif";
@@ -757,51 +920,25 @@
           ctx.fillText(label, x + cellSize / 2, y + cellSize / 2, cellSize - 8);
         }
 
-        if (`${d.r},${d.c}` === selectedKey) {
+        // Highlight currently selected cell (omitted during PNG export)
+        if (!hideSelection && `${d.r},${d.c}` === selectedKey) {
           ctx.strokeStyle = "#0969da";
           ctx.lineWidth = 3;
           ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
         }
       }
 
-      const legendItems = Object.entries(counts).filter(([, cnt]) => cnt > 0);
-      const legendY = padTop + maxR * cellSize + 34;
-      let lx = padLeft;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.font = "12px sans-serif";
+      drawCanvasLegend(ctx, legendLines, padLeft, legendStartY, legendRowHeight);
+      updateSwatchLegend(counts);
 
-      for (const [type, cnt] of legendItems) {
-        ctx.fillStyle = TYPE_COLORS[type] || "#ffffff";
-        ctx.fillRect(lx, legendY - 7, 14, 14);
-        ctx.strokeStyle = "#888888";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(lx, legendY - 7, 14, 14);
-        ctx.fillStyle = "#1f2328";
-        const text = `${type} (${cnt})`;
-        ctx.fillText(text, lx + 20, legendY);
-        lx += ctx.measureText(text).width + 38;
-      }
-
-      ctx.strokeStyle = "#e74c3c";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(lx, legendY);
-      ctx.lineTo(lx + 16, legendY);
-      ctx.stroke();
-      ctx.fillStyle = "#1f2328";
-      ctx.fillText("Access Point", lx + 22, legendY);
-
-      if (autoFitWide) {
-        fitToBoxWidth();
-      } else {
-        applyCanvasDisplayScale();
-      }
+      if (autoFitWide) fitToBoxWidth();
+      else applyCanvasDisplayScale();
 
       runValidation();
     }
 
-    initGrid(4, 5, false, false);
+    // Initialize default 4x5 grid on page load
+    initGrid(4, 5, false, true);
   </script>
 </body>
 </html>
